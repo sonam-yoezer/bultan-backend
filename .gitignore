@@ -32,7 +32,3 @@ build/
 ### VS Code ###
 .vscode/
 
-### Local secrets and runtime files ###
-config/
-uploads/
-INITIAL_ADMIN.md
