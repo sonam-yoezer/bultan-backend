@@ -1,0 +1,7 @@
+target/
+config/
+uploads/
+INITIAL_ADMIN.md
+.git/
+.idea/
+*.iml
