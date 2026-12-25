@@ -32,3 +32,7 @@ build/
 ### VS Code ###
 .vscode/
 
+# Secrets and local data: never commit
+config/
+uploads/
+INITIAL_ADMIN.md

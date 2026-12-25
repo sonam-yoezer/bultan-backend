@@ -3,6 +3,7 @@ package com.bultan.bultan.config;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -41,14 +42,19 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	SecurityFilterChain chain(HttpSecurity http, AuditService audit, UserRepository users, ObjectMapper mapper) throws Exception {
+	SecurityFilterChain chain(HttpSecurity http, AuditService audit, UserRepository users, ObjectMapper mapper,
+			@Value("${springdoc.api-docs.enabled:false}") boolean swagger) throws Exception {
 		http
 				.csrf(AbstractHttpConfigurer::disable) // JSON-only API + SameSite session cookie + CORS allow-list (see README)
 				.cors(Customizer.withDefaults())
 				.formLogin(AbstractHttpConfigurer::disable)
 				.httpBasic(AbstractHttpConfigurer::disable)
 				.logout(AbstractHttpConfigurer::disable)
-				.authorizeHttpRequests(a -> a
+				.authorizeHttpRequests(a -> {
+					if (swagger) {
+						a.requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll();
+					}
+					a
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 						.requestMatchers(HttpMethod.POST, "/auth/sign-in", "/auth/register", "/auth/sign-out").permitAll()
 						.requestMatchers(HttpMethod.GET, "/auth/session").permitAll()
@@ -57,7 +63,8 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "/uploads/*").permitAll()
 						.requestMatchers("/content/**", "/admin/**").hasRole("ADMIN")
 						.requestMatchers("/staff/**").hasAnyRole("STAFF", "ADMIN")
-						.anyRequest().authenticated())
+						.anyRequest().authenticated();
+				})
 				.exceptionHandling(e -> e
 						.authenticationEntryPoint((req, res, ex) -> json(mapper, res, 401, "Please sign in to continue."))
 						.accessDeniedHandler((req, res, ex) -> json(mapper, res, 403, "You don’t have access to that.")))
